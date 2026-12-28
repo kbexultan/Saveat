@@ -504,7 +504,7 @@ export default function BusinessDashboardPage() {
           <QuickActionCard
             href="#forecast"
             icon="sparkles"
-            title="Прогноз AI"
+            title="Прогноз спроса"
             description="Спрос на 7 дней"
             tone="green"
           />
