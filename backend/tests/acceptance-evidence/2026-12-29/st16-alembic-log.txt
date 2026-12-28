@@ -1,0 +1,51 @@
+ST16: alembic upgrade head на тестовом стенде
+
+Хостинг:   Render, сервис saveat-staging-api
+База:      saveat-staging-db (отдельная тестовая база PostgreSQL)
+Сайт:      https://saveat-staging-web.onrender.com
+API:       https://saveat-staging-api.onrender.com/health/database
+Коммит:    5843a6b, ветка fix/ci-cancellation-stabilization (при деплое 2bb1389, номер сменился после правки истории)
+Дата:      29.12.2026, 00:42 (UTC+5) = 28.12.2026, 19:42 UTC
+Результат: применены 13 миграций, версия базы 9d4e2b7a1c35 (head)
+
+
+1. Миграции
+Переписано со скриншота Render Logs (поиск "unning upgrade"), время UTC+5.
+
+12:42:47 AM  Running upgrade  -> 3700061bde05, create core tables
+12:42:47 AM  Running upgrade 3700061bde05 -> d16cc3ebbb89, add users and orders
+12:42:47 AM  Running upgrade d16cc3ebbb89 -> 553c1699eaf2, add user password
+12:42:47 AM  Running upgrade 553c1699eaf2 -> a4c21f91b2d0, add order items
+12:42:47 AM  Running upgrade a4c21f91b2d0 -> b8d31c74e901, add business members
+12:42:47 AM  Running upgrade b8d31c74e901 -> f4c83b129a70, add favorites
+12:42:48 AM  Running upgrade f4c83b129a70 -> c7e91a45d2f8, normalize product categories
+12:42:48 AM  Running upgrade c7e91a45d2f8 -> e5b2a9c73f41, add notifications and push subscriptions
+12:42:48 AM  Running upgrade e5b2a9c73f41 -> a91f37c4e6b2, add business subscriptions
+12:42:48 AM  Running upgrade a91f37c4e6b2 -> 6ab12d901e34, Checkout identity and stock bounds; preserve all historical orders.
+12:42:48 AM  Running upgrade 6ab12d901e34 -> 72c98b6a10de, Persist auth throttles, revoked sessions and push session ownership.
+12:42:48 AM  Running upgrade 72c98b6a10de -> 83fd02a14b7c, Durable per-device push outbox, committed with the notification.
+12:42:48 AM  Running upgrade 83fd02a14b7c -> 9d4e2b7a1c35, Mark seeded demo offers so their pickup window can roll forward.
+
+
+2. Завершение миграций, проверка версии и запуск API
+Строки скопированы из Render Logs без изменений, время UTC.
+Пропущены предупреждения uv о VIRTUAL_ENV, служебные запросы и предыдущий
+неудачный запуск: он остановился на настройке CORS_ORIGINS до начала миграций.
+
+2026-12-28T19:42:30.797999967Z ==> Deploying...
+2026-12-28T19:42:48.258341108Z INFO  [alembic.runtime.migration] Running upgrade 83fd02a14b7c -> 9d4e2b7a1c35, Mark seeded demo offers so their pickup window can roll forward.
+2026-12-28T19:42:54.56947071Z INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+2026-12-28T19:42:54.569499981Z INFO  [alembic.runtime.migration] Will assume transactional DDL.
+2026-12-28T19:42:54.608579115Z 9d4e2b7a1c35 (head)
+2026-12-28T19:43:04.573074407Z SAVEAT demo: seed
+2026-12-28T19:43:04.573114918Z   + 15 users
+2026-12-28T19:43:04.573119379Z   + 3 businesses
+2026-12-28T19:43:04.573123879Z   + 4 branches
+2026-12-28T19:43:04.573128429Z   + 12 memberships
+2026-12-28T19:43:04.573132529Z   + 34 products
+2026-12-28T19:43:04.573137189Z   + 34 offers
+2026-12-28T19:43:14.29665715Z INFO:     Started server process [159]
+2026-12-28T19:43:14.29827745Z INFO:     Application startup complete.
+2026-12-28T19:43:15.901673573Z INFO:     10.216.26.176:45972 - "GET /health/database HTTP/1.1" 200 OK
+2026-12-28T19:43:17.154787347Z ==> Your service is live 🎉
+2026-12-28T19:43:17.504784762Z ==> Available at your primary URL https://saveat-staging-api.onrender.com

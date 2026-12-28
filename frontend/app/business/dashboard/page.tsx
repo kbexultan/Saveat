@@ -24,10 +24,10 @@ import {
   type StockStatus,
 } from "@/components/mobile/DashboardComponents";
 import { MobileBottomNavigation } from "@/components/mobile/MobileBottomNavigation";
+import { almatyDayKey, describeForecast, forecastSales } from "@/lib/salesForecast";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8001";
 
-const TIME_ZONE = "Asia/Almaty";
 const DAY_LABELS = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 const DAY_MS = 86_400_000;
 
@@ -82,16 +82,6 @@ function roleName(role: string) {
     default:
       return role;
   }
-}
-
-/** Календарный день по времени Алматы в формате YYYY-MM-DD. */
-function almatyDayKey(value: Date | string) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(value));
 }
 
 /** Последние семь календарных дней, от самого раннего к сегодняшнему. */
@@ -267,12 +257,6 @@ export default function BusinessDashboardPage() {
     const deltaToYesterday =
       yesterday > 0 ? Math.round(((today - yesterday) / yesterday) * 100) : null;
 
-    // Наивный прогноз: среднее за последние 3 дня против предыдущих 4.
-    const recent = points.slice(4).reduce((sum, point) => sum + point.value, 0) / 3;
-    const earlier = points.slice(0, 4).reduce((sum, point) => sum + point.value, 0) / 4;
-    const forecastChange =
-      earlier > 0 ? Math.round(((recent - earlier) / earlier) * 100) : null;
-
     const topSeller =
       [...soldByTitle.entries()].sort((first, second) => second[1] - first[1])[0]?.[0] ?? null;
 
@@ -280,7 +264,7 @@ export default function BusinessDashboardPage() {
       points,
       today,
       deltaToYesterday,
-      forecastChange,
+      forecast: describeForecast(forecastSales(orders)),
       topSeller,
       soldByOffer,
       weekRevenue: points.reduce((sum, point) => sum + point.value, 0),
@@ -504,8 +488,8 @@ export default function BusinessDashboardPage() {
           <QuickActionCard
             href="#forecast"
             icon="sparkles"
-            title="Прогноз AI"
-            description="Спрос на 7 дней"
+            title="Прогноз спроса"
+            description={sales.forecast.value}
             tone="green"
           />
         </section>
@@ -592,24 +576,12 @@ export default function BusinessDashboardPage() {
                 <div id="forecast">
                   <ForecastCard
                     headline="Прогноз на 7 дней"
-                    title={
-                      sales.forecastChange === null
-                        ? "Собираем данные"
-                        : sales.forecastChange > 0
-                          ? "Спрос вырастет"
-                          : sales.forecastChange < 0
-                            ? "Спрос снизится"
-                            : "Спрос стабилен"
-                    }
-                    value={
-                      sales.forecastChange === null
-                        ? "—"
-                        : `${sales.forecastChange > 0 ? "+" : ""}${sales.forecastChange}%`
-                    }
+                    title={sales.forecast.title}
+                    value={sales.forecast.value}
                     hint={
                       sales.topSeller
-                        ? `Лидер недели — «${sales.topSeller}». Держите позицию в витрине.`
-                        : "Нужна неделя продаж, чтобы прогноз стал точным."
+                        ? `${sales.forecast.hint} Лидер недели — «${sales.topSeller}».`
+                        : sales.forecast.hint
                     }
                     trend={sales.points.map((point) => point.value)}
                     href="/business/orders"

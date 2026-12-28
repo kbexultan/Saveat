@@ -470,7 +470,7 @@ export function ForecastCard({
         <span className="saveat-forecast__icon">
           <MobileIcon name="sparkles" />
         </span>
-        <span>AI Forecast</span>
+        <span>Тренд продаж</span>
       </div>
 
       <div className="saveat-forecast__body">
