@@ -95,7 +95,9 @@ export default function NotificationBell() {
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    // На телефоне окно привязано к шапке, а не к колокольчику: справа от
+    // него ещё три кнопки, и окно уезжало за левый край экрана.
+    <div ref={containerRef} className="md:relative">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -141,7 +143,7 @@ export default function NotificationBell() {
         <div
           role="dialog"
           aria-label="Уведомления"
-          className="absolute right-0 top-13 z-50 mt-2 w-[320px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#E2C8B5] bg-[#FFFDF9] shadow-lg"
+          className="absolute inset-x-5 top-full z-50 ml-auto mt-2 max-w-sm overflow-hidden md:left-auto md:right-0 md:top-13 md:w-[320px] rounded-2xl border border-[#E2C8B5] bg-[#FFFDF9] shadow-lg"
         >
           <div className="flex items-center justify-between gap-3 border-b border-[#EEE0D5] px-4 py-3">
             <h3 className="font-bold text-ink">
