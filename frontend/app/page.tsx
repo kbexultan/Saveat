@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+
 import Header from "@/components/Header";
 
 import CategoryFilter from "@/components/CategoryFilter";
@@ -35,6 +37,9 @@ async function getOffers(): Promise<Offer[]> {
 }
 
 export default async function Home() {
+  // Без этого сборка запрашивает API и зависает, если он ещё не запущен.
+  await connection();
+
   // Оба запроса параллельно: последовательно это лишний round-trip
   // к бэкенду на каждый рендер главной.
   //
