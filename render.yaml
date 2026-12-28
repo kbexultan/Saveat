@@ -14,9 +14,10 @@ services:
     rootDir: backend
     buildCommand: uv sync --locked --no-dev
     # SQLAlchemy нужен драйвер psycopg в URL, а CORS_ORIGINS - JSON-массив.
+    # Render добавляет WEB_URL уже после создания сайта, поэтому есть запасной адрес.
     startCommand: >-
       export DATABASE_URL="postgresql+psycopg://${RENDER_DATABASE_URL#*://}"
-      CORS_ORIGINS="[\"${WEB_URL}\"]" &&
+      CORS_ORIGINS="[\"${WEB_URL:-https://saveat-staging-web.onrender.com}\"]" &&
       date -u &&
       uv run --no-dev alembic upgrade head &&
       uv run --no-dev alembic current &&
