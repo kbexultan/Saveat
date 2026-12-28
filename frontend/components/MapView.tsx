@@ -705,7 +705,7 @@ export default function MapView() {
                           fontWeight: 600,
                         }}
                       >
-                        Осталось: {offer.quantity_remaining} шт.
+                        Осталось: {offer.quantity_remaining}
                       </div>
                     </div>
                   ))}

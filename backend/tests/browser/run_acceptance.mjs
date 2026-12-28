@@ -321,9 +321,9 @@ try {
   await shot(a, "us3-04-storefront-after-1-left.png");
   check(
     "US3-AC2",
-    "storefront shows 'Осталось 3 шт.' before and '1 шт.' after",
-    /Осталось\s*3 шт\./.test(cardBefore) && /Осталось\s*1 шт\./.test(cardAfter),
-    { before: cardBefore?.match(/Осталось\s*\d+ шт\./)?.[0], after: cardAfter?.match(/Осталось\s*\d+ шт\./)?.[0] },
+    "storefront shows 'Осталось 3' before and 'Осталось 1' after",
+    /Осталось\s*3(?!\d)/.test(cardBefore) && /Осталось\s*1(?!\d)/.test(cardAfter),
+    { before: cardBefore?.match(/Осталось\s*\d+/)?.[0], after: cardAfter?.match(/Осталось\s*\d+/)?.[0] },
   );
 
   await goto(a, "/orders");
@@ -389,9 +389,9 @@ try {
   check("US5-AC1", "customer B stays on the cart with the item kept", (await evaluate(b, "location.pathname")) === "/cart" && cartAfterError.includes("Test croissant"), null);
   check(
     "US5-AC2",
-    "cart shows the live stock after the conflict (no stale 'Осталось: 1 шт.')",
-    cartAfterError.includes("Нет в наличии") && !cartAfterError.includes("Осталось: 1 шт."),
-    cartAfterError.match(/Нет в наличии|Осталось: \d+ шт\./)?.[0] ?? null,
+    "cart shows the live stock after the conflict (no stale 'Осталось: 1')",
+    cartAfterError.includes("Нет в наличии") && !cartAfterError.includes("Осталось: 1"),
+    cartAfterError.match(/Нет в наличии|Осталось: \d+/)?.[0] ?? null,
   );
   check("US5-AC1", "double click sends one checkout request", b.checkoutRequests === 1, b.checkoutRequests);
   check(

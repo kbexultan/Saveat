@@ -504,7 +504,7 @@ export default function CartPage() {
                                                             {item.offer
                                                                 .quantity_remaining >
                                                             0
-                                                                ? `Осталось: ${item.offer.quantity_remaining} шт.`
+                                                                ? `Осталось: ${item.offer.quantity_remaining}`
                                                                 : "Нет в наличии"}
                                                         </p>
 

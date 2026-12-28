@@ -2,7 +2,7 @@
  * Refreshes the stock numbers stored with cart items (US5-AC2).
  *
  * The cart keeps a copy of each offer from the moment it was added. After
- * a checkout conflict that copy is stale: the cart said "Осталось: 1 шт."
+ * a checkout conflict that copy is stale: the cart said "Осталось: 1"
  * while the database already held 0. `liveOffers` is the current
  * storefront (GET /offers/public). An offer missing from it is sold out,
  * expired or paused, so it is shown with 0 left.

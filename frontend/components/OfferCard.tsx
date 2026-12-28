@@ -194,7 +194,7 @@ export default function OfferCard({ offer }: { offer: Offer }) {
           <div className="flex items-center justify-between gap-3">
             <span>Осталось</span>
             <span className="font-semibold text-primary-strong">
-              {offer.quantity_remaining} шт.
+              {offer.quantity_remaining}
             </span>
           </div>
 
