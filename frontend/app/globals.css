@@ -64,9 +64,11 @@
   --text-page: 26px;
   --text-display: 40px;
 
-  /* -- Пространство: комфортные мобильные отступы 16-20px. -- */
+  /* -- Пространство: комфортные мобильные отступы 16-20px.
+        Имя «block» занимать нельзя: Tailwind сделает из класса inline-block
+        ширину 22px и сплющит кнопки. -- */
   --spacing-gutter: 20px;
-  --spacing-block: 22px;
+  --spacing-section: 22px;
   --spacing-tap: 44px;
 
   /* -- Движение: быстрое и premium, без игровых эффектов. -- */
@@ -270,7 +272,7 @@ a:active {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin-top: var(--spacing-block);
+  margin-top: var(--spacing-section);
   border-radius: var(--radius-card-lg);
   background: linear-gradient(134deg, #f9aac0 0%, var(--color-primary) 55%, #da5c81 100%);
   padding: 22px;
@@ -405,7 +407,7 @@ a:active {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-top: var(--spacing-block);
+  margin-top: var(--spacing-section);
 }
 
 .saveat-quick-action {
@@ -912,7 +914,7 @@ a:active {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin-top: var(--spacing-block);
+  margin-top: var(--spacing-section);
 }
 
 .saveat-stat-card {
