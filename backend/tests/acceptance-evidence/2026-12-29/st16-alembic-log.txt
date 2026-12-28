@@ -4,7 +4,7 @@ ST16: alembic upgrade head на тестовом стенде
 База:      saveat-staging-db (отдельная тестовая база PostgreSQL)
 Сайт:      https://saveat-staging-web.onrender.com
 API:       https://saveat-staging-api.onrender.com/health/database
-Коммит:    2bb1389, ветка fix/ci-cancellation-stabilization
+Коммит:    5843a6b, ветка fix/ci-cancellation-stabilization (при деплое 2bb1389, номер сменился после правки истории)
 Дата:      29.12.2026, 00:42 (UTC+5) = 28.12.2026, 19:42 UTC
 Результат: применены 13 миграций, версия базы 9d4e2b7a1c35 (head)
 
