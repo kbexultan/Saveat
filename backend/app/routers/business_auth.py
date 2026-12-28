@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -10,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
+from app.business_review import notify_admins, refuse_admin_email
 from app.config import settings
 from app.rate_limit import limit_auth
 from app.database import get_db
@@ -18,13 +21,14 @@ from app.models.business import Business
 from app.models.business_member import BusinessMember
 from app.models.user import User
 
-from app.schemas.business import BusinessResponse
+from app.schemas.business import OwnBusinessResponse
 from app.schemas.business_auth import (
     BusinessAuthResponse,
     BusinessLoginRequest,
     BusinessMembershipResponse,
     BusinessMeResponse,
     BusinessRegisterRequest,
+    BusinessResubmitRequest,
 )
 from app.schemas.user import UserResponse
 
@@ -49,7 +53,7 @@ def build_membership_response(
         id=membership.id,
         role=membership.role,
         status=membership.status,
-        business=BusinessResponse.model_validate(
+        business=OwnBusinessResponse.model_validate(
             business
         ),
     )
@@ -143,6 +147,8 @@ def register_business_account(
             ),
         )
 
+    refuse_admin_email(email)
+
     existing_phone = (
         db.execute(
             select(User).where(
@@ -209,6 +215,7 @@ def register_business_account(
         )
 
         db.add(membership)
+        notify_admins(db, business)
 
         # Всё одной транзакцией.
         db.commit()
@@ -353,3 +360,43 @@ def get_business_me(
 
         memberships=memberships,
     )
+
+
+@router.post(
+    "/businesses/{business_id}/resubmit",
+    response_model=BusinessMembershipResponse,
+)
+def resubmit_business(
+    business_id: UUID,
+    data: BusinessResubmitRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Владелец исправляет отклонённую заявку и отправляет её снова."""
+    business = db.scalar(
+        select(Business).where(Business.id == business_id).with_for_update()
+    )
+
+    membership = db.scalar(
+        select(BusinessMember).where(
+            BusinessMember.business_id == business_id,
+            BusinessMember.user_id == current_user.id,
+            BusinessMember.role == "owner",
+            BusinessMember.status == "active",
+        )
+    )
+
+    if business is None or membership is None:
+        raise HTTPException(403, "You do not have access to this business")
+
+    if business.status != "rejected":
+        raise HTTPException(409, "Only rejected businesses can be resubmitted")
+
+    business.name = data.name
+    business.description = data.description
+    business.status = "pending"
+    business.rejection_reason = None
+    notify_admins(db, business)
+    db.commit()
+
+    return build_membership_response(membership, business)

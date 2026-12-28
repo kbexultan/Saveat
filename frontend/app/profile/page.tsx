@@ -173,6 +173,25 @@ export default function ProfilePage() {
 
           {/* Right */}
           <div className="space-y-6">
+            {user.is_admin ? (
+              <div className="saveat-surface rounded-[28px] border border-[#DFC2AA] bg-[#FFFAF5] p-6 shadow-[0_15px_45px_rgba(91,60,44,0.07)]">
+                <p className="text-sm font-medium text-[#C5686D]">
+                  Администратор SAVEAT
+                </p>
+
+                <h2 className="mt-1 text-xl font-bold">
+                  Заявки заведений
+                </h2>
+
+                <Link
+                  href="/admin/businesses"
+                  className="mt-5 flex w-full items-center justify-center rounded-2xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-strong"
+                >
+                  Открыть заявки
+                </Link>
+              </div>
+            ) : null}
+
             <div className="saveat-surface rounded-[28px] border border-[#DFC2AA] bg-[#FFFAF5] p-6 shadow-[0_15px_45px_rgba(91,60,44,0.07)]">
               <div className="flex items-center justify-between">
                 <div>

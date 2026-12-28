@@ -24,6 +24,9 @@ ORDER_CREATED = "order_created"
 ORDER_PICKED_UP = "order_picked_up"
 ORDER_CANCELLED = "order_cancelled"
 NEW_OFFER = "new_offer"
+BUSINESS_REQUEST = "business_request"
+BUSINESS_APPROVED = "business_approved"
+BUSINESS_REJECTED = "business_rejected"
 
 
 def create_notification(

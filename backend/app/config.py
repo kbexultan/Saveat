@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     demo_account_password: str | None = None
     # Existing businesses keep their status. Only new registrations need approval.
     business_registration_requires_approval: bool = True
+    # Comma-separated accounts allowed to review new businesses. Register the
+    # account first: an address from this list can no longer be registered.
+    admin_emails: str = ""
     cors_origins: list[str] = [
         "http://localhost:3001", "http://127.0.0.1:3001",
         "http://localhost:3000", "http://127.0.0.1:3000",

@@ -21,6 +21,7 @@ from app.routers.products import router as products_router
 from app.routers.offers import router as offers_router
 from app.routers.orders import router as orders_router
 from app.routers.users import router as users_router
+from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.business_auth import (router as business_auth_router,)
 from app.routers.business_orders import (router as business_orders_router,)
@@ -70,6 +71,7 @@ app.include_router(categories_router)
 app.include_router(business_subscriptions_router)
 app.include_router(notifications_router)
 app.include_router(push_router)
+app.include_router(admin_router)
 
 @app.get("/")
 def root():

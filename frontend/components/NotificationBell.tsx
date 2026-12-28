@@ -9,6 +9,7 @@ import {
 
 import { useAuth } from "@/components/AuthProvider";
 import { useNotifications } from "@/components/NotificationsProvider";
+import { notificationLink } from "@/lib/notificationLink";
 
 function formatWhen(value: string) {
   const date = new Date(value);
@@ -168,9 +169,7 @@ export default function NotificationBell() {
               </p>
             ) : (
               notifications.map((item) => {
-                const href = item.order_id
-                  ? `/orders/${item.order_id}`
-                  : "/notifications";
+                const href = notificationLink(item) ?? "/notifications";
 
                 return (
                   <Link

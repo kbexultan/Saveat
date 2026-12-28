@@ -23,6 +23,12 @@ class BusinessResponse(BaseModel):
     )
 
 
+class OwnBusinessResponse(BusinessResponse):
+    """Заведение в кабинете: причину отказа видят только свои."""
+
+    rejection_reason: str | None
+
+
 class BusinessCatalogResponse(BaseModel):
     """
     Заведение в каталоге поиска.

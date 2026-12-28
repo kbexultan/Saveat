@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/components/AuthProvider";
 import { useBusiness } from "@/components/BusinessProvider";
+import BusinessReviewStatus from "@/components/BusinessReviewStatus";
 import { useNotifications } from "@/components/NotificationsProvider";
 import {
   Badge,
@@ -111,6 +112,7 @@ export default function BusinessDashboardPage() {
     memberships,
     selectedMembership,
     loading: businessLoading,
+    refreshBusiness,
     selectBusiness,
     clearBusinessState,
   } = useBusiness();
@@ -340,11 +342,14 @@ export default function BusinessDashboardPage() {
   const business = selectedMembership.business;
 
   if (business.status !== "active") {
-    return <main className="min-h-screen bg-sand p-8 text-ink">
-      <h1 className="text-2xl font-bold">Заведение ожидает проверки</h1>
-      <p className="mt-4">После проверки SAVEAT откроет кабинет и публикацию предложений.</p>
-      <button className="mt-6 underline" onClick={() => window.location.reload()}>Проверить статус</button>
-    </main>;
+    return (
+      <BusinessReviewStatus
+        business={business}
+        isOwner={selectedMembership.role === "owner"}
+        onRefresh={refreshBusiness}
+        onLogout={handleLogout}
+      />
+    );
   }
   const greetingName = user?.full_name?.split(" ")[0] || business.name;
   const canManage = selectedMembership.role !== "staff";

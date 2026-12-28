@@ -18,6 +18,7 @@ type ValidationIssue = {
 /** Сообщения, которые бэкенд возвращает строкой. */
 const knownMessages: Record<string, string> = {
   "Email already registered": "Пользователь с таким email уже существует.",
+  "Email cannot be registered": "Этот email нельзя зарегистрировать. Укажите другой.",
   "Phone already registered": "Этот номер телефона уже привязан к другому аккаунту.",
   "Invalid credentials": "Неверный email или пароль.",
   "Incorrect email or password": "Неверный email или пароль.",

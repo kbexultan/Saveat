@@ -20,6 +20,7 @@ export type Business = {
   description: string | null;
   logo_url: string | null;
   status: string;
+  rejection_reason?: string | null;
   created_at: string;
 };
 

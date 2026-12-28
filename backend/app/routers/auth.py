@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.business_review import is_admin, refuse_admin_email
 from app.auth import bearer_scheme, get_current_user, lock_auth_session, token_hash
 from app.config import settings
 from app.models.auth_state import RevokedSession
@@ -19,7 +20,7 @@ from app.schemas.auth import (
     RegisterRequest,
     TokenResponse,
 )
-from app.schemas.user import UserResponse
+from app.schemas.user import MeResponse, UserResponse
 from app.security import (
     create_access_token,
     hash_password,
@@ -66,6 +67,8 @@ def register(
             status_code=409,
             detail="Email already registered",
         )
+
+    refuse_admin_email(email)
 
     existing_phone = db.execute(
         select(User).where(User.phone == phone)
@@ -143,12 +146,15 @@ def login(
 
 @router.get(
     "/me",
-    response_model=UserResponse,
+    response_model=MeResponse,
 )
 def me(
     current_user: User = Depends(get_current_user),
 ):
-    return current_user
+    return MeResponse(
+        **UserResponse.model_validate(current_user).model_dump(),
+        is_admin=is_admin(current_user),
+    )
 
 
 @router.post("/logout", status_code=204)

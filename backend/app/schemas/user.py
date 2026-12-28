@@ -20,3 +20,8 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(
         from_attributes=True,
     )
+
+
+class MeResponse(UserResponse):
+    # Только чтобы показать ссылку на заявки: права проверяет сервер.
+    is_admin: bool

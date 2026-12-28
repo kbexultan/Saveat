@@ -15,6 +15,7 @@ export type User = {
   full_name: string;
   email: string | null;
   phone: string | null;
+  is_admin?: boolean;
 };
 
 type AuthContextType = {

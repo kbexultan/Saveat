@@ -11,6 +11,7 @@ from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
+from app.business_review import notify_admins
 from app.config import settings
 from app.database import get_db
 
@@ -66,6 +67,7 @@ def create_business(
         )
 
         db.add(membership)
+        notify_admins(db, business)
 
         db.commit()
 

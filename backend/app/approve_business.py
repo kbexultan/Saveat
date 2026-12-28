@@ -1,8 +1,9 @@
-"""Operator-only CLI: no public admin endpoint and no automatic approvals."""
+"""Operator CLI: approves a business when the /admin page is not available."""
 import argparse
 from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.business_review import approve
 from app.models.business import Business
 
 
@@ -12,7 +13,7 @@ def approve_business(db: Session, business_id: UUID, expected_name: str) -> None
         raise ValueError("Business ID/name do not match")
     if business.status != "pending":
         raise ValueError("Only pending businesses can be approved")
-    business.status = "active"
+    approve(db, business_id)
 
 
 def main():

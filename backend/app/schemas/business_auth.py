@@ -1,13 +1,15 @@
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import (
     BaseModel,
     EmailStr,
     Field,
+    StringConstraints,
 )
 
 from app.schemas.business import (
-    BusinessResponse,
+    OwnBusinessResponse,
 )
 from app.schemas.user import (
     UserResponse,
@@ -61,6 +63,26 @@ class BusinessLoginRequest(
     password: str = Field(max_length=1024)
 
 
+class BusinessResubmitRequest(
+    BaseModel
+):
+    name: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=2,
+            max_length=150,
+        ),
+    ]
+
+    description: (
+        str | None
+    ) = Field(
+        default=None,
+        max_length=2000,
+    )
+
+
 class BusinessMembershipResponse(
     BaseModel
 ):
@@ -69,7 +91,7 @@ class BusinessMembershipResponse(
     role: str
     status: str
 
-    business: BusinessResponse
+    business: OwnBusinessResponse
 
 
 class BusinessAuthResponse(

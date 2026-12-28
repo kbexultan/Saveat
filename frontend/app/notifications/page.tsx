@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { useNotifications } from "@/components/NotificationsProvider";
 import { usePushSubscription } from "@/components/PushSubscription";
 import Header from "@/components/Header";
+import { notificationLink } from "@/lib/notificationLink";
 
 function formatDateTime(value: string) {
   return new Intl.DateTimeFormat("ru-RU", {
@@ -161,9 +162,7 @@ export default function NotificationsPage() {
         ) : (
           <ul className="space-y-3">
             {notifications.map((item) => {
-              const href = item.order_id
-                ? `/orders/${item.order_id}`
-                : null;
+              const href = notificationLink(item);
 
               const content = (
                 <div className="flex items-start gap-3">
