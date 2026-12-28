@@ -1,0 +1,63 @@
+databases:
+  - name: saveat-staging-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    ipAllowList: [] # доступ только из внутренней сети Render
+
+services:
+  - type: web
+    name: saveat-staging-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: uv sync --locked --no-dev
+    # SQLAlchemy нужен драйвер psycopg в URL, а CORS_ORIGINS - JSON-массив.
+    # Render добавляет WEB_URL уже после создания сайта, поэтому есть запасной адрес.
+    startCommand: >-
+      export DATABASE_URL="postgresql+psycopg://${RENDER_DATABASE_URL#*://}"
+      CORS_ORIGINS="[\"${WEB_URL:-https://saveat-staging-web.onrender.com}\"]" &&
+      date -u &&
+      uv run --no-dev alembic upgrade head &&
+      uv run --no-dev alembic current &&
+      uv run --no-dev python -m scripts.demo_env seed --allow-remote-database &&
+      exec uv run --no-dev uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health/database
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.10"
+      - key: RENDER_DATABASE_URL
+        fromDatabase:
+          name: saveat-staging-db
+          property: connectionString
+      - key: WEB_URL
+        fromService:
+          type: web
+          name: saveat-staging-web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DEMO_ACCOUNT_PASSWORD
+        generateValue: true
+      - key: DEMO_OFFERS_AUTO_RENEW
+        value: "true"
+      - key: PUSH_WORKER_ENABLED
+        value: "false"
+
+  - type: web
+    name: saveat-staging-web
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "24.19.0"
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: saveat-staging-api
+          envVarKey: RENDER_EXTERNAL_URL
