@@ -1,3 +1,4 @@
+import { isLostOrder } from "./orders.ts";
 import { pluralize } from "./plural.ts";
 
 const DAY_MS = 86_400_000;
@@ -54,7 +55,7 @@ export function forecastSales(
   let history = 0;
 
   for (const order of orders) {
-    if (order.status === "cancelled") {
+    if (isLostOrder(order.status)) {
       continue;
     }
 

@@ -1,4 +1,9 @@
-"""US8: cancellation ends at pickup_start, including lock contention."""
+"""
+US8: cancellation ends at pickup_start, including lock contention.
+
+A fresh order can also be cancelled for 10 minutes after checkout, so the
+cases below that start pickup early also age the order past that grace.
+"""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 import time
@@ -91,6 +96,7 @@ def test_concurrent_cancel_and_pickup(scenario, db, client, auth_headers, pickup
     stored = db.get(Order, UUID(order["id"]))
     if pickup_started:
         stored.pickup_start = db.scalar(select(func.clock_timestamp())) - timedelta(seconds=1)
+        stored.created_at -= timedelta(minutes=11)
         db.commit()
     db.execute(select(Order).where(Order.id == stored.id).with_for_update()).scalar_one()
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -120,6 +126,7 @@ def test_lock_wait_cannot_use_stale_transaction_time(scenario, db, client, auth_
             # Move the boundary after the request's transaction began, while
             # it is provably blocked. No timing sleep or application lock mock.
             stored.pickup_start = db.scalar(select(func.clock_timestamp()))
+            stored.created_at -= timedelta(minutes=11)
         finally:
             db.commit()
         response = request.result(timeout=15)

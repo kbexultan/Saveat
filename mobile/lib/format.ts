@@ -90,6 +90,7 @@ const ORDER_STATUS_LABELS: Record<string, string> = {
   ready: "Готов к выдаче",
   picked_up: "Получен",
   cancelled: "Отменён",
+  not_picked_up: "Не забрали",
 };
 
 export function orderStatusLabel(status: OrderStatus | string): string {

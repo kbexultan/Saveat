@@ -46,6 +46,10 @@ export type Order = {
   created_at: string;
   picked_up_at: string | null;
 
+  cancellable_until?: string | null;
+  cancelled_by?: string | null;
+  cancel_reason?: string | null;
+
   items: OrderItem[];
 };
 
@@ -58,6 +62,7 @@ const ORDER_STATUS_LABELS: Record<string, string> = {
   ready: "Готов к выдаче",
   picked_up: "Получен",
   cancelled: "Отменён",
+  not_picked_up: "Не забрали",
 };
 
 export function getOrderStatusLabel(status: string): string {
@@ -70,6 +75,24 @@ export function getPaymentMethodLabel(method: string): string {
   }
 
   return "Другой способ";
+}
+
+/** Отменён или не забран: в выручке и прогнозе такой заказ не считается. */
+export function isLostOrder(status: string): boolean {
+  return status === "cancelled" || status === "not_picked_up";
+}
+
+/** Кто и почему отменил заказ — для покупателя. */
+export function describeCancelledOrder(
+  order: Pick<Order, "cancelled_by" | "cancel_reason">,
+): string {
+  if (order.cancelled_by === "business") {
+    return order.cancel_reason
+      ? `Заведение отменило заказ. Причина: ${order.cancel_reason}`
+      : "Заведение отменило заказ.";
+  }
+
+  return "Заказ отменён.";
 }
 
 /** Order number shown to the customer: first 8 hex digits of the UUID. */

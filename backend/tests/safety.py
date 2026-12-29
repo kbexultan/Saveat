@@ -53,6 +53,8 @@ TEST_ENVIRONMENT = {
     # Tests call app.demo_offers directly; the background loop stays off
     # even when the local backend/.env enables it for the demo environment.
     "DEMO_OFFERS_AUTO_RENEW": "false",
+    "MISSED_ORDERS_WORKER_ENABLED": "false",
+    "ADMIN_EMAILS": "",
     "BUSINESS_REGISTRATION_REQUIRES_APPROVAL": "true",
     "JWT_SECRET_KEY": "saveat-test-only-jwt-secret-not-for-production",
     "JWT_ALGORITHM": "HS256",

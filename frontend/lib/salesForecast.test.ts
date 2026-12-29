@@ -18,7 +18,7 @@ test("needs three full days since the first sale", () => {
 });
 
 test("averages full days, ignores today and cancelled orders, counts empty days", () => {
-  const orders = [sale(0, 100), sale(1, 4), sale(1, 50, "cancelled"), sale(3, 5)];
+  const orders = [sale(0, 100), sale(1, 4), sale(1, 50, "cancelled"), sale(2, 70, "not_picked_up"), sale(3, 5)];
   assert.deepEqual(forecastSales(orders, NOW), {
     ready: true, days: 3, perDay: 3, expected: 21, change: null,
   });

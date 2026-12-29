@@ -8,6 +8,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Text,
     UniqueConstraint,
     func,
 )
@@ -137,6 +138,18 @@ class Order(Base):
 
     picked_up_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
+        nullable=True,
+    )
+
+    # customer / business; NULL у заказов, отменённых раньше.
+    cancelled_by: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
+    # Причина заведения, её видит покупатель.
+    cancel_reason: Mapped[str | None] = mapped_column(
+        Text,
         nullable=True,
     )
 

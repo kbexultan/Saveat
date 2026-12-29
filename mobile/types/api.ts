@@ -18,7 +18,8 @@ export type OrderStatus =
   | "paid"
   | "ready"
   | "picked_up"
-  | "cancelled";
+  | "cancelled"
+  | "not_picked_up";
 
 /**
  * "expired" в базе не хранится: backend считает его по pickup_end,

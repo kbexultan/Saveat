@@ -25,6 +25,7 @@ import {
   type StockStatus,
 } from "@/components/mobile/DashboardComponents";
 import { MobileBottomNavigation } from "@/components/mobile/MobileBottomNavigation";
+import { isLostOrder } from "@/lib/orders";
 import { almatyDayKey, describeForecast, forecastSales } from "@/lib/salesForecast";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8001";
@@ -227,7 +228,7 @@ export default function BusinessDashboardPage() {
     const window = new Set(days.map((day) => day.key));
 
     for (const order of orders) {
-      if (order.status === "cancelled") {
+      if (isLostOrder(order.status)) {
         continue;
       }
 

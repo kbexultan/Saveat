@@ -587,7 +587,10 @@ export default function BusinessPickupPage() {
                   : order.status ===
                       "cancelled"
                     ? "Отменён"
-                    : "Ожидает получения"}
+                    : order.status ===
+                        "not_picked_up"
+                      ? "Не забрали"
+                      : "Ожидает получения"}
               </span>
             </div>
 
@@ -688,8 +691,10 @@ export default function BusinessPickupPage() {
               📍 {order.address}
             </p>
 
-            {order.status ===
-              "reserved" && (
+            {(order.status ===
+              "reserved" ||
+              order.status ===
+                "not_picked_up") && (
               <button
                 type="button"
                 onClick={

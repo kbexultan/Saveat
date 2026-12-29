@@ -15,9 +15,19 @@ from app.business_access import (
 )
 from app.database import get_db
 
+from app.missed_orders import NOT_PICKED_UP
 from app.notifications import (
+    ORDER_CANCELLED,
     ORDER_PICKED_UP,
     create_notification,
+)
+
+from app.order_cancellation import (
+    CANCELLED_BY_BUSINESS,
+    cancellable_until,
+    cancellation_time,
+    lock_order_offers,
+    return_stock,
 )
 
 from app.models.branch import Branch
@@ -26,6 +36,7 @@ from app.models.order import Order
 from app.models.order_item import OrderItem
 
 from app.schemas.order import (
+    BusinessCancelRequest,
     OrderDetailsResponse,
     OrderItemResponse,
 )
@@ -132,6 +143,10 @@ def build_business_order_response(
         picked_up_at=(
             order.picked_up_at
         ),
+
+        cancellable_until=cancellable_until(order),
+        cancelled_by=order.cancelled_by,
+        cancel_reason=order.cancel_reason,
 
         items=[
             OrderItemResponse.model_validate(
@@ -381,6 +396,8 @@ def confirm_business_pickup(
             "reserved",
             "ready",
             "paid",
+            # Покупатель опоздал, но заведение согласно выдать.
+            NOT_PICKED_UP,
         }:
             raise HTTPException(
                 status_code=409,
@@ -431,6 +448,66 @@ def confirm_business_pickup(
     except HTTPException:
         db.rollback()
         raise
+
+    except Exception:
+        db.rollback()
+        raise
+
+
+# --------------------------------
+# ОТМЕНА ЗАВЕДЕНИЕМ
+# --------------------------------
+
+@router.post(
+    "/{business_id}/{order_id}/cancel",
+    response_model=OrderDetailsResponse,
+)
+def cancel_business_order(
+    business_id: UUID,
+    order_id: UUID,
+    data: BusinessCancelRequest,
+    _membership: BusinessMember = Depends(require_business_access(*ORDER_ROLES)),
+    db: Session = Depends(get_db),
+):
+    try:
+        order = db.scalar(
+            select(Order)
+            .join(Branch, Order.branch_id == Branch.id)
+            .where(Order.id == order_id, Branch.business_id == business_id)
+            .with_for_update(of=Order)
+        )
+
+        if order is None:
+            raise HTTPException(404, "Order not found")
+
+        # Оплаченный заказ требует возврата денег, его здесь не отменяем.
+        if order.status not in {"reserved", "ready"}:
+            raise HTTPException(409, "Order cannot be cancelled")
+
+        if data.restock:
+            items, offers = lock_order_offers(db, order)
+            return_stock(items, offers, cancellation_time(db))
+
+        order.status = "cancelled"
+        order.cancelled_by = CANCELLED_BY_BUSINESS
+        order.cancel_reason = data.reason
+
+        create_notification(
+            db,
+            user_id=order.user_id,
+            type=ORDER_CANCELLED,
+            title="Заведение отменило заказ",
+            body=(
+                f"Заказ {order.pickup_code} в «{order.branch_name}» отменён. "
+                f"Причина: {data.reason}"
+            ),
+            order_id=order.id,
+        )
+
+        db.commit()
+        db.refresh(order)
+
+        return build_business_order_response(order, db)
 
     except Exception:
         db.rollback()

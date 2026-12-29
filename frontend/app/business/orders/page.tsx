@@ -18,6 +18,7 @@ import {
 import {
   useBusiness,
 } from "@/components/BusinessProvider";
+import BusinessOrderCancel from "@/components/BusinessOrderCancel";
 import { MobileBottomNavigation } from "@/components/mobile/MobileBottomNavigation";
 
 
@@ -63,6 +64,9 @@ type Order = {
 
   created_at: string;
   picked_up_at: string | null;
+
+  cancelled_by?: string | null;
+  cancel_reason?: string | null;
 
   items: OrderItem[];
 };
@@ -122,6 +126,9 @@ function statusName(
 
     case "cancelled":
       return "Отменён";
+
+    case "not_picked_up":
+      return "Не забрали";
 
     case "paid":
       return "Оплачен";
@@ -534,6 +541,33 @@ export default function BusinessOrdersPage() {
                         order.address
                       }
                     </p>
+
+                    {order.status === "cancelled" && order.cancelled_by ? (
+                      <p className="mt-4 rounded-2xl bg-[#EEE8E3] p-4 text-sm font-medium text-[#7C6D67]">
+                        {order.cancelled_by === "business"
+                          ? `Отменено заведением. Причина: ${order.cancel_reason ?? "не указана"}`
+                          : "Отменил покупатель. Товар вернулся в продажу."}
+                      </p>
+                    ) : null}
+
+                    {order.status === "not_picked_up" ? (
+                      <p className="mt-4 rounded-2xl bg-[#EEE8E3] p-4 text-sm font-medium text-[#7C6D67]">
+                        Покупатель не пришёл. Заказ не считается в продажах.
+                        Если он всё же придёт, заказ можно выдать по коду.
+                      </p>
+                    ) : null}
+
+                    {order.status === "reserved" || order.status === "ready" ? (
+                      <BusinessOrderCancel<Order>
+                        businessId={business.id}
+                        orderId={order.id}
+                        onCancelled={(updated) =>
+                          setOrders((current) =>
+                            current.map((item) => (item.id === updated.id ? updated : item)),
+                          )
+                        }
+                      />
+                    ) : null}
                   </article>
                 );
               },

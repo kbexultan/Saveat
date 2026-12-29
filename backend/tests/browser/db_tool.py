@@ -48,7 +48,9 @@ def main():
         # Only guarded test orders. Exercise US8 without wall-clock sleeps.
         with engine.begin() as connection:
             connection.execute(text(
-                "UPDATE orders SET pickup_start = clock_timestamp() - interval '1 second' "
+                "UPDATE orders SET pickup_start = clock_timestamp() - interval '1 second', "
+                # Past the 10 minutes in which a fresh order can still be cancelled.
+                "created_at = created_at - interval '11 minutes' "
                 "WHERE id IN (SELECT order_id FROM order_items WHERE offer_id = :id)"
             ), {"id": LAST_ITEM_OFFER_ID})
 

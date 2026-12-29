@@ -10,7 +10,7 @@ import {
   useRouter,
 } from "next/navigation";
 
-import { canCancelOrder } from "@/lib/cancellation";
+import { canCancelOrder, graceHint } from "@/lib/cancellation";
 import { useNow } from "@/hooks/useNow";
 
 import Header from "@/components/Header";
@@ -22,6 +22,7 @@ import {
 import {
   type Order,
   describeCancelError,
+  describeCancelledOrder,
   describeOrderLoadError,
   formatOrderNumber,
   formatPickupDateWindow,
@@ -550,6 +551,12 @@ export default function OrderPage() {
                     </p>
                   </div>
 
+                  {graceHint(order, now) && (
+                    <p className="mt-6 text-sm text-[#806E68]">
+                      {graceHint(order, now)}
+                    </p>
+                  )}
+
                   {canCancelOrder(order, now) && (
                     <button
                       type="button"
@@ -570,9 +577,18 @@ export default function OrderPage() {
                   {order.status ===
                     "cancelled" && (
                     <div className="mt-6 rounded-2xl bg-[#EEE8E3] p-4 text-sm font-medium text-[#7C6D67]">
-                      Заказ отменён.
-                      Товары возвращены
-                      в предложение.
+                      {describeCancelledOrder(order)}
+                    </div>
+                  )}
+
+                  {order.status ===
+                    "not_picked_up" && (
+                    <div className="mt-6 rounded-2xl bg-[#EEE8E3] p-4 text-sm font-medium text-[#7C6D67]">
+                      Время получения прошло,
+                      заказ не забрали. Если вы
+                      опаздываете, уточните
+                      в заведении, могут ли его
+                      ещё выдать.
                     </div>
                   )}
                 </div>

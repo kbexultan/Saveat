@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     # so the demo storefront never empties. Real offers are never touched.
     # Off by default; the demo environment turns it on (DEMO_ENVIRONMENT.md).
     demo_offers_auto_renew: bool = False
+    # Marks orders nobody picked up, so they stop counting as sales.
+    missed_orders_worker_enabled: bool = True
     # Password for the demo accounts created by scripts.demo_env. Lives only
     # in the local, git-ignored backend/.env, never in the repository.
     demo_account_password: str | None = None

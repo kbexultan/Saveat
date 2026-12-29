@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config import settings
 from app.push_worker import run_worker
 from app.demo_offers import run_demo_offer_worker
+from app.missed_orders import run_missed_order_worker
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import test_database_connection
@@ -35,6 +36,8 @@ async def lifespan(app: FastAPI):
         tasks.append(asyncio.create_task(run_worker(stop)))
     if settings.demo_offers_auto_renew:
         tasks.append(asyncio.create_task(run_demo_offer_worker(stop)))
+    if settings.missed_orders_worker_enabled:
+        tasks.append(asyncio.create_task(run_missed_order_worker(stop)))
     try:
         yield
     finally:

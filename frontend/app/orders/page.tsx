@@ -9,7 +9,7 @@ import {
   useRouter,
 } from "next/navigation";
 
-import { canCancelOrder } from "@/lib/cancellation";
+import { canCancelOrder, graceHint } from "@/lib/cancellation";
 import { useNow } from "@/hooks/useNow";
 
 import Header from "@/components/Header";
@@ -21,6 +21,7 @@ import {
 import {
   type Order,
   describeCancelError,
+  describeCancelledOrder,
   describeOrderListError,
   formatOrderNumber,
   formatPickupDateWindow,
@@ -258,6 +259,8 @@ export default function OrdersPage() {
                     ...order,
                     status:
                       "cancelled",
+                    cancelled_by:
+                      "customer",
                   }
                 : order,
           ),
@@ -364,13 +367,17 @@ export default function OrdersPage() {
                     order.status ===
                     "cancelled";
 
+                  const isMissed =
+                    order.status ===
+                    "not_picked_up";
+
                   return (
                     <article
                       key={
                         order.id
                       }
                       className={`overflow-hidden saveat-surface rounded-[28px] border bg-[#FFFDF9] shadow-[0_15px_45px_rgba(91,60,44,0.07)] ${
-                        isCancelled
+                        isCancelled || isMissed
                           ? "border-[#DDD1C8] opacity-75"
                           : "border-[#DFC2AA]"
                       }`}
@@ -401,7 +408,7 @@ export default function OrdersPage() {
 
                           <span
                             className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                              isCancelled
+                              isCancelled || isMissed
                                 ? "bg-[#EEE8E3] text-[#8C7C75]"
                                 : order.status ===
                                     "picked_up"
@@ -625,10 +632,13 @@ export default function OrdersPage() {
 
                         {isCancelled && (
                           <p className="mt-5 text-sm font-medium text-[#8C7C75]">
-                            Заказ отменён.
-                            Все товары
-                            возвращены в
-                            доступный остаток.
+                            {describeCancelledOrder(order)}
+                          </p>
+                        )}
+
+                        {graceHint(order, now) && (
+                          <p className="mt-3 text-sm text-[#806E68]">
+                            {graceHint(order, now)}
                           </p>
                         )}
                       </div>

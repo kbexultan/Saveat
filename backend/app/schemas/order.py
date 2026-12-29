@@ -1,9 +1,9 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 
 class OrderCreate(BaseModel):
@@ -83,7 +83,22 @@ class OrderResponse(BaseModel):
     created_at: datetime
     picked_up_at: datetime | None
 
+    # Правило отмены живёт на сервере, клиент только сравнивает время.
+    cancellable_until: datetime | None = None
+    cancelled_by: str | None = None
+    cancel_reason: str | None = None
+
     items: list[OrderItemResponse]
+
+
+class BusinessCancelRequest(BaseModel):
+    reason: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=5, max_length=300),
+    ]
+
+    # Обычно товара уже нет, поэтому по умолчанию в продажу не возвращаем.
+    restock: bool = False
 
 
 class OrderDetailsResponse(

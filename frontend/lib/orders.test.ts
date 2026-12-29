@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 
 import {
   describeCancelError,
+  describeCancelledOrder,
   describeOrderListError,
   describeOrderLoadError,
   formatOrderNumber,
@@ -10,6 +11,7 @@ import {
   getOrderStatusLabel,
   getPaymentMethodLabel,
   getTotalQuantity,
+  isLostOrder,
 } from "./orders.ts";
 
 describe("status labels", () => {
@@ -19,6 +21,7 @@ describe("status labels", () => {
     assert.equal(getOrderStatusLabel("ready"), "Готов к выдаче");
     assert.equal(getOrderStatusLabel("picked_up"), "Получен");
     assert.equal(getOrderStatusLabel("cancelled"), "Отменён");
+    assert.equal(getOrderStatusLabel("not_picked_up"), "Не забрали");
   });
 
   test("unknown status does not show the raw English value", () => {
@@ -29,6 +32,22 @@ describe("status labels", () => {
     assert.equal(getPaymentMethodLabel("pay_on_pickup"), "При получении");
     assert.equal(getPaymentMethodLabel("card"), "Другой способ");
   });
+});
+
+test("cancelled and missed orders are not sales", () => {
+  assert.equal(isLostOrder("cancelled"), true);
+  assert.equal(isLostOrder("not_picked_up"), true);
+  assert.equal(isLostOrder("reserved"), false);
+  assert.equal(isLostOrder("picked_up"), false);
+});
+
+test("the customer sees who cancelled and why", () => {
+  assert.equal(describeCancelledOrder({ cancelled_by: "customer" }), "Заказ отменён.");
+  assert.equal(describeCancelledOrder({}), "Заказ отменён.");
+  assert.equal(
+    describeCancelledOrder({ cancelled_by: "business", cancel_reason: "Торт испортился" }),
+    "Заведение отменило заказ. Причина: Торт испортился",
+  );
 });
 
 describe("formatting", () => {

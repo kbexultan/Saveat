@@ -2,7 +2,6 @@ import hashlib
 import json
 import uuid
 from decimal import Decimal
-from datetime import datetime
 from uuid import UUID
 
 from fastapi import (
@@ -21,6 +20,14 @@ from app.notifications import (
     ORDER_CANCELLED,
     ORDER_CREATED,
     notify_business_members,
+)
+
+from app.order_cancellation import (
+    CANCELLED_BY_CUSTOMER,
+    cancellable_until,
+    cancellation_time,
+    lock_order_offers,
+    return_stock,
 )
 
 from app.models.branch import Branch
@@ -45,11 +52,6 @@ router = APIRouter(
     prefix="/orders",
     tags=["Orders"],
 )
-
-
-def cancellation_time(db: Session) -> datetime:
-    """Actual database time, including time spent waiting for row locks."""
-    return db.execute(select(func.clock_timestamp())).scalar_one()
 
 
 def generate_pickup_code() -> str:
@@ -200,6 +202,10 @@ def build_order_response(
         picked_up_at=(
             order.picked_up_at
         ),
+
+        cancellable_until=cancellable_until(order),
+        cancelled_by=order.cancelled_by,
+        cancel_reason=order.cancel_reason,
 
         items=[
             OrderItemResponse.model_validate(
@@ -878,104 +884,22 @@ def cancel_order(
                 ),
             )
 
-        items = (
-            db.execute(
-                select(OrderItem)
-                .where(
-                    OrderItem.order_id
-                    == order.id
-                )
-            )
-            .scalars()
-            .all()
-        )
-
-        offer_ids = sorted(
-            [
-                item.offer_id
-                for item in items
-                if item.offer_id
-                is not None
-            ],
-            key=str,
-        )
-
-        # Блокируем offers
-        # в одинаковом порядке.
-        offers = []
-
-        if offer_ids:
-            offers = (
-                db.execute(
-                    select(Offer)
-                    .where(
-                        Offer.id.in_(
-                            offer_ids
-                        )
-                    )
-                    .order_by(
-                        Offer.id
-                    )
-                    .with_for_update()
-                )
-                .scalars()
-                .all()
-            )
-
-        offers_by_id = {
-            offer.id: offer
-            for offer in offers
-        }
+        items, offers = lock_order_offers(db, order)
 
         # US8-AC2: check after all locks. PostgreSQL now() is the transaction
         # start time and could still be before pickup after a long lock wait.
         db_now = cancellation_time(db)
-        if order.pickup_start is None or db_now >= order.pickup_start:
+        deadline = cancellable_until(order)
+        if deadline is None or db_now >= deadline:
             raise HTTPException(
                 status_code=409,
                 detail="Order cannot be cancelled once pickup has started",
             )
 
-        # Возвращаем ВСЕ товары
-        # заказа обратно.
-        for item in items:
-            if (
-                item.offer_id
-                is None
-            ):
-                continue
+        return_stock(items, offers, db_now)
 
-            offer = (
-                offers_by_id.get(
-                    item.offer_id
-                )
-            )
-
-            if offer is None:
-                continue
-
-            offer.quantity_remaining = min(
-                offer.quantity_total,
-                (
-                    offer.quantity_remaining
-                    + item.quantity
-                ),
-            )
-
-            if (
-                offer.status
-                == "sold_out"
-                and
-                offer.pickup_end
-                > db_now
-            ):
-                offer.status = (
-                    "active"
-                )
-
-        order.status = (
-            "cancelled"
-        )
+        order.status = "cancelled"
+        order.cancelled_by = CANCELLED_BY_CUSTOMER
 
         # Заведению важно узнать об отмене: оно вернуло товар в продажу
         # и, возможно, уже готовило заказ к выдаче.
